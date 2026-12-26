@@ -2,22 +2,22 @@
 
 [PDF 预览 / PDF preview](response_template.pdf) · [LaTeX 源文件](response_template.tex) · [English quick start](#english-quick-start)
 
-一份可直接编译的论文返修回复信模板。编辑和审稿人可以从首页跳到任意一条意见，在问题与回复之间往返，再从页脚回到索引。增删意见后重新编译，模板会自动更新索引、编号和页码。
+一份可直接编译的论文返修回复信模板。**每位审稿人对应一行，意见从 1 开始依次编号。** 在正文中增删意见后重新编译，首页索引、编号和页码会自动更新。
 
-[![首页意见索引，含编辑意见、总评、普通意见和主次分组](docs/comment-index.png)](response_template.pdf)
+[![首页索引，含编辑意见和三位审稿人的逐条意见，第三位审稿人的四条意见依次编号为 1 至 4](docs/comment-index.png)](response_template.pdf)
 
-首页的 **Source** 和 **Page** 跳到相应章节或分组的起始位置。点击 **General assessment** 或单个编号可以直达具体意见。每一对 **Comment** 和 **Response** 标题都可以互相跳转。
+在 PDF 首页点击审稿人或页码，可以跳到该审稿人的第一条意见或总评。点击 **General assessment** 直达总评，点击数字直达对应意见。**Comment** 和 **Response** 标题可以互相跳转。
 
 [![正文页脚，左侧显示审稿人，中间为页码，右侧为返回索引的链接](docs/footer.png)](response_template.pdf)
 
-首页仅显示页码。后续各页左下角标明当前编辑、审稿人或结尾章节，右下角的 **Comment index** 返回首页索引。较新的 LaTeX 版本还能在单一分组页面显示组名。PDF 书签也可以按审稿人、分组和意见展开。若网页预览不支持跳转，请下载 PDF 后在阅读器中打开。
+首页仅显示页码。后续各页左下角标明当前编辑、审稿人或结尾章节，右下角的 **Comment index** 返回首页索引。PDF 书签也可以按审稿人和意见展开。若网页预览不支持跳转，请下载 PDF 后在阅读器中打开。
 
 ## 快速开始
 
 1. 使用 **Use this template** 或下载仓库。将 [response_template.tex](response_template.tex) 和 [ref.bib](ref.bib) 放在同一目录，使用 pdfLaTeX 编译。`docs/` 只包含本页的预览图。
 2. 在主文件开头填写 `\ManuscriptTitle`、`\ManuscriptAuthors`、`\Affiliation`、`\Institution`、`\CorrespondingAuthor` 和 `\ContactEmail`。首页、署名和 PDF 元数据会复用相应字段。
 3. 将 `\showexamplestrue` 改为 `\showexamplesfalse`，隐藏演示文字并保留空白结构。用自己的内容替换整个 `\Example{...}` 命令。写在这个命令里的内容也会被隐藏。示例中的红色摘录位于 `\ifshowexamples ... \fi` 内，填写时请一并替换这对条件语句。
-4. 在 `% --- Letter` 下编辑正文。按需删除编辑部分、总评或不使用的分组。每条意见和回复成对保留。首页表格和页脚无需手工维护。
+4. 在 `% --- Letter` 下编辑正文。按需删除编辑部分或总评。每条意见和回复成对保留。首页表格和页脚无需手工维护。
 5. 在项目目录运行以下命令。上传到 Overleaf 时，将 `response_template.tex` 设为主文件并选择 pdfLaTeX。
 
 ```sh
@@ -47,9 +47,15 @@ We included all records with a complete baseline assessment.
 - **编辑意见**　用 `\EditorSection` 开始，编号为 E1、E2 等。没有编辑意见时可以删除整个编辑部分。
 - **总评**　在审稿人标题下加入一对 `generalcomment` 和 `general_response`。每位审稿人可有一段总评，独立显示在索引中，不占用意见编号。
 - **普通意见**　复制一对 `reviewcomment` 和 `author_response` 即可增加一条。每位审稿人都从 1 开始。
-- **主次意见**　在相应的意见前分别加入 `\CommentGroup{M}{Major comments}` 和 `\CommentGroup{m}{Minor comments}`。每组从 1 开始，M1 与 m1 的链接互相独立。第一个参数控制编号前缀，第二个参数控制组名。
 - **修改摘录**　把 `revisedtext` 放在回复内。原始意见以蓝色斜体显示，回复为黑色，摘录为红色。
 - **修改概览图**　将 `fig1.png` 放在主文件旁，模板会在 **Summary of Revisions** 下插入图片，图标签为 `fig0`。没有图片时自动省略图框。只在图片存在时使用 `\ref{fig0}`。
+
+<details>
+<summary>可选设置 · 审稿报告已明确划分主次意见时使用</summary>
+
+若需沿用期刊的分组，在相应的第一条意见前分别插入 `\CommentGroup{M}{Major comments}` 和 `\CommentGroup{m}{Minor comments}`。第一个参数是编号前缀，第二个参数是组名。每组从 1 开始，首页索引按组分行。省略这两条命令即可使用默认的连续编号。
+
+</details>
 
 ### 交叉引用
 
@@ -93,7 +99,7 @@ We have added a comparison with earlier work~\cite{key1,key2}.
 1. Keep `response_template.tex` and `ref.bib` together. Edit the author, title and contact fields at the top of the TeX file.
 2. Change `\showexamplestrue` to `\showexamplesfalse` for a blank letter. Replace each entire `\Example{...}` command with your own text. Put real revision excerpts outside the example-only conditional.
 3. Start with the optional `\EditorSection`. Use `\ReviewerSection{}` for automatic numbering or `\ReviewerSection{5}` for a journal-assigned number. Each `reviewcomment` needs a matching `author_response`. Add an optional `generalcomment` and `general_response` before the numbered comments.
-4. To split a review into major and minor comments, insert `\CommentGroup{M}{Major comments}` and `\CommentGroup{m}{Minor comments}` before the corresponding pairs. Keep custom labels unique. The index, bookmarks and footer links update on compilation.
+4. Comments start at 1 for each reviewer. Add or remove complete comment and response pairs, keeping custom labels unique. The index, bookmarks and footer links update on compilation.
 5. Run `latexmk -pdf response_template.tex`. For a manual build, run pdfLaTeX, then BibTeX if citations are present, then pdfLaTeX until references stabilize. Add BibTeX entries to `ref.bib` and cite them with `\cite{key}` inside each reply. An optional `fig1.png` adds a summary figure.
 
 Select a number in the index to jump to a comment. The **Comment** and **Response** headings link to each other. **Comment index** in the footer takes you back.
