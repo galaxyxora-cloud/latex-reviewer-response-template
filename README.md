@@ -2,7 +2,7 @@
 
 [PDF 预览 / PDF preview](response_template.pdf) · [LaTeX 源文件](response_template.tex) · [English quick start](#english-quick-start)
 
-首页在稿件信息下以 **Dear Editor and Reviewers,** 开篇，先概述本轮修改，再列出可点击的意见索引。正文按审稿人逐条回复。末页总结修改对研究结论的影响，并附上署名和联系方式。预览中的稿件、姓名和联系信息均为虚构示例。
+先概述本轮修改，再列出可点击的意见索引。正文按审稿人逐条回复。末页总结修改对研究结论的影响，并附上署名和联系方式。预览中的稿件、姓名和联系信息均为虚构示例。
 
 [![回复信首页，含稿件信息、修改概述和逐条意见索引](docs/comment-index.png)](response_template.pdf)
 
