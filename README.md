@@ -2,29 +2,45 @@
 
 [PDF 预览 / PDF preview](response_template.pdf) · [LaTeX 源文件](response_template.tex) · [English quick start](#english-quick-start)
 
-一份可直接编译的论文返修回复信模板。**每位审稿人对应一行，意见从 1 开始依次编号。** 在正文中增删意见后重新编译，首页索引、编号和页码会自动更新。
+首页在稿件信息下以 **Dear Editor and Reviewers,** 开篇，先概述本轮修改，再列出可点击的意见索引。正文按审稿人逐条回复。末页总结修改对研究结论的影响，并附上署名和联系方式。预览中的稿件、姓名和联系信息均为虚构示例。
 
-[![首页索引，含编辑意见和三位审稿人的逐条意见，第三位审稿人的四条意见依次编号为 1 至 4](docs/comment-index.png)](response_template.pdf)
+[![回复信首页，含稿件信息、修改概述和逐条意见索引](docs/comment-index.png)](response_template.pdf)
 
-在 PDF 首页点击审稿人或页码，可以跳到该审稿人的第一条意见或总评。点击 **General assessment** 直达总评，点击数字直达对应意见。**Comment** 和 **Response** 标题可以互相跳转。
+每位审稿人在索引中占一行，意见从 1 开始编号。点击审稿人或页码跳到相应章节，点击数字直达具体意见。**Comment** 和 **Response** 标题可以互相跳转。正文页脚右侧的 **Comment index** 返回索引。
 
 [![正文页脚，左侧显示审稿人，中间为页码，右侧为返回索引的链接](docs/footer.png)](response_template.pdf)
 
-首页仅显示页码。后续各页左下角标明当前编辑、审稿人或结尾章节，右下角的 **Comment index** 返回首页索引。PDF 书签也可以按审稿人和意见展开。若网页预览不支持跳转，请下载 PDF 后在阅读器中打开。
-
 ## 快速开始
 
-1. 使用 **Use this template** 或下载仓库。将 [response_template.tex](response_template.tex) 和 [ref.bib](ref.bib) 放在同一目录，使用 pdfLaTeX 编译。`docs/` 只包含本页的预览图。
-2. 在主文件开头填写 `\ManuscriptTitle`、`\ManuscriptAuthors`、`\Affiliation`、`\Institution`、`\CorrespondingAuthor` 和 `\ContactEmail`。首页、署名和 PDF 元数据会复用相应字段。
-3. 将 `\showexamplestrue` 改为 `\showexamplesfalse`，隐藏演示文字并保留空白结构。用自己的内容替换整个 `\Example{...}` 命令。写在这个命令里的内容也会被隐藏。示例中的红色摘录位于 `\ifshowexamples ... \fi` 内，填写时请一并替换这对条件语句。
-4. 在 `% --- Letter` 下编辑正文。按需删除编辑部分或总评。每条意见和回复成对保留。首页表格和页脚无需手工维护。
-5. 在项目目录运行以下命令。上传到 Overleaf 时，将 `response_template.tex` 设为主文件并选择 pdfLaTeX。
+1. 使用 **Use this template** 或下载仓库。将 [response_template.tex](response_template.tex) 和 [ref.bib](ref.bib) 放在同一目录，用 pdfLaTeX 编译。`docs/` 只包含本页的预览图。
+2. 将主文件开头的 `\showexamplestrue` 改成 `\showexamplesfalse`。这会隐藏演示内容，保留称呼、章节、导航、回复结构与署名位置。
+3. 在 `Letter fields` 区域填写稿件信息、开头、修改概述和结尾。无需在文末重复填写。仅在演示模式下，模板才会为留空的字段补入示例。
+4. 在 `% --- Letter` 下按需增删总评、意见和回复。用自己的文字替换整个 `\Example{...}` 命令。实际修改摘录请写在 `\ifshowexamples ... \fi` 之外。
+5. 在项目目录中运行下面的命令。使用 Overleaf 时，将 `response_template.tex` 设为主文件并选择 pdfLaTeX。
 
 ```sh
 latexmk -pdf response_template.tex
 ```
 
-第一次编译会把索引条目写入 `.aux`。手动编译时先运行一次 `pdflatex response_template.tex`，有引用时再运行 `bibtex response_template`，之后重复运行 pdfLaTeX，直到交叉引用和页码稳定。无引用的默认示例通常需要两遍 pdfLaTeX。
+第一次编译会把索引条目写入 `.aux`。手动编译时先运行一次 `pdflatex response_template.tex`，有引用时再运行 `bibtex response_template`，之后重复运行 pdfLaTeX 直至页码和交叉引用稳定。若网页预览不支持跳转，请下载 PDF 后在阅读器中打开。
+
+## 填写首页与末页
+
+在文件开头找到对应命令，直接编辑最后一对花括号中的内容。自填文字会保留在正式版本中。
+
+| 位置 | 命令 | 建议填写的内容 |
+| --- | --- | --- |
+| 首页题头 | `\ManuscriptTitle`、`\ManuscriptAuthors` | 论文题名、全体作者。两者也用于 PDF 元数据。 |
+| 投稿信息 | `\JournalName`、`\ManuscriptID`、`\RevisionRound` | 期刊、稿件编号和返修轮次。编号只填实际值，轮次可写 `Revision 1`。 |
+| 称呼之后 | `\OpeningText` | 简短致谢，并指出本轮最重要的修改。 |
+| 修改概述 | `\RevisionSummary` | 说明改了什么、改在何处。可用自然段或 `enumerate` 列表。 |
+| 末页总结 | `\ClosingSummary`、`\ClosingThanks` | 概括修改澄清了什么、哪些限制仍然存在，再向编辑和审稿人致谢。 |
+| 署名 | `\SignOff`、`\CorrespondingAuthor`、`\SignatureRole` | 落款、签名人和签名身份。通讯作者留空时使用全体作者署名。 |
+| 联系信息 | `\Affiliation`、`\Institution`、`\PostalAddress`、`\ContactEmail`、`\ResponseDate` | 院系、机构、通信地址、邮箱和日期。邮箱按原样填写，保留下划线。 |
+
+正式模式下可选项留空即可隐藏。首页索引会跟随概述排版。概述较长或附图较大时，索引可延续至下一页，页脚链接仍会返回索引所在位置。
+
+[![回复信末页，含研究结论的适用范围、致谢、通讯作者署名及联系方式](docs/closing.png)](response_template.pdf)
 
 ## 填写意见和回复
 
@@ -48,7 +64,7 @@ We included all records with a complete baseline assessment.
 - **总评**　在审稿人标题下加入一对 `generalcomment` 和 `general_response`。每位审稿人可有一段总评，独立显示在索引中，不占用意见编号。
 - **普通意见**　复制一对 `reviewcomment` 和 `author_response` 即可增加一条。每位审稿人都从 1 开始。
 - **修改摘录**　把 `revisedtext` 放在回复内。原始意见以蓝色斜体显示，回复为黑色，摘录为红色。
-- **修改概览图**　将 `fig1.png` 放在主文件旁，模板会在 **Summary of Revisions** 下插入图片，图标签为 `fig0`。没有图片时自动省略图框。只在图片存在时使用 `\ref{fig0}`。
+- **修改概览图**　将 `fig1.png` 放在主文件旁，模板会在修改概述与意见索引之间插入图片，图标签为 `fig0`。没有图片时自动省略图框。只在图片存在时使用 `\ref{fig0}`。
 
 <details>
 <summary>可选设置 · 审稿报告已明确划分主次意见时使用</summary>
@@ -96,11 +112,11 @@ We have added a comparison with earlier work~\cite{key1,key2}.
 
 [Open the PDF preview](response_template.pdf) or download it to try the internal links in a PDF reader.
 
-1. Keep `response_template.tex` and `ref.bib` together. Edit the author, title and contact fields at the top of the TeX file.
-2. Change `\showexamplestrue` to `\showexamplesfalse` for a blank letter. Replace each entire `\Example{...}` command with your own text. Put real revision excerpts outside the example-only conditional.
-3. Start with the optional `\EditorSection`. Use `\ReviewerSection{}` for automatic numbering or `\ReviewerSection{5}` for a journal-assigned number. Each `reviewcomment` needs a matching `author_response`. Add an optional `generalcomment` and `general_response` before the numbered comments.
-4. Comments start at 1 for each reviewer. Add or remove complete comment and response pairs, keeping custom labels unique. The index, bookmarks and footer links update on compilation.
-5. Run `latexmk -pdf response_template.tex`. For a manual build, run pdfLaTeX, then BibTeX if citations are present, then pdfLaTeX until references stabilize. Add BibTeX entries to `ref.bib` and cite them with `\cite{key}` inside each reply. An optional `fig1.png` adds a summary figure.
+1. Keep `response_template.tex` and `ref.bib` together. Change `\showexamplestrue` to `\showexamplesfalse` to remove the fictional examples. Enter your manuscript details in **Letter fields**. Empty optional fields are omitted.
+2. Write the paragraph after **Dear Editor and Reviewers,** in `\OpeningText`. Use `\RevisionSummary` to describe the main changes and where to find them. The index follows the summary and the optional `fig1.png`.
+3. Replace each entire `\Example{...}` with your own text. Keep each `reviewcomment` paired with an `author_response`. Use `\ReviewerSection{}` to start the next reviewer. Comment numbers restart at 1. Custom labels must be unique.
+4. In `\ClosingSummary`, explain how the revisions affect the interpretation and what remains uncertain. Edit `\ClosingThanks` and `\SignOff`, then supply the corresponding author, role, affiliation, address, email and date. Leaving `\CorrespondingAuthor` empty uses the author list for the signature.
+5. Run `latexmk -pdf response_template.tex`. For a manual build, run pdfLaTeX, then BibTeX if citations are present, then pdfLaTeX until references stabilize. Add BibTeX entries to `ref.bib` and cite them with `\cite{key}` inside each reply.
 
 Select a number in the index to jump to a comment. The **Comment** and **Response** headings link to each other. **Comment index** in the footer takes you back.
 

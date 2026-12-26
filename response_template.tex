@@ -3,19 +3,72 @@
 % Add BibTeX after the first run if you use \cite. See README.md for examples.
 \documentclass[11pt,a4paper]{article}
 
-% --- Edit these fields once. The letter, signature and PDF metadata reuse them.
-\newcommand{\ManuscriptTitle}{Title}
-\newcommand{\ManuscriptAuthors}{Authors}
-\newcommand{\Affiliation}{Affiliation}
-\newcommand{\Institution}{Institution, City, Country}
-\newcommand{\CorrespondingAuthor}{Author}
-\newcommand{\ContactEmail}{author@example.com}
-
-% Change to \showexamplesfalse to start with empty comments and replies.
-% Replace each entire \Example{...} with your own text (outside the command).
+% --- Letter fields --------------------------------------------------------
+% Set \showexamplesfalse for your own letter. Fill the braces below.
+% Empty optional fields disappear. Keep the email address plain (including _).
 \newif\ifshowexamples
 \showexamplestrue
+\newcommand{\ManuscriptTitle}{}
+\newcommand{\ManuscriptAuthors}{}
+\newcommand{\JournalName}{}
+\newcommand{\ManuscriptID}{}
+\newcommand{\RevisionRound}{}
+\newcommand{\ResponseDate}{}
+
+% Signature. Without a corresponding author, the author list signs the letter.
+\newcommand{\CorrespondingAuthor}{}
+\newcommand{\SignatureRole}{Corresponding author, on behalf of all authors}
+\newcommand{\Affiliation}{}
+\newcommand{\Institution}{}
+\newcommand{\PostalAddress}{}
+\newcommand{\ContactEmail}{}
+
+% Write your own text directly inside these commands, outside any \Example.
+\newcommand{\OpeningText}{%
+    % Thank the editor and reviewers, then state the most important change.
+}
+\newcommand{\RevisionSummary}{%
+    % Describe the main changes and where readers can find them.
+    % Use paragraphs or an enumerate environment.
+}
+\newcommand{\ClosingSummary}{%
+    % Explain what the changes clarify and any limits that remain.
+}
+\newcommand{\ClosingThanks}{Thank you for considering our revised manuscript.}
+\newcommand{\SignOff}{Sincerely,}
+
+% --- Example content ------------------------------------------------------
+% Only empty fields receive examples. The individual examples are in the body.
 \newcommand{\Example}[1]{\ifshowexamples#1\fi}
+\usepackage{etoolbox}
+\ifshowexamples
+    \newcommand{\rrExampleField}[2]{\ifdefempty{#1}{\renewcommand{#1}{#2}}{}}
+    \rrExampleField{\ManuscriptTitle}{Choosing one record per participant in a longitudinal study}
+    \rrExampleField{\ManuscriptAuthors}{Alex Morgan and Taylor Chen}
+    \rrExampleField{\JournalName}{Journal of Example Studies}
+    \rrExampleField{\ManuscriptID}{JES-2026-0142}
+    \rrExampleField{\RevisionRound}{Revision 1}
+    \rrExampleField{\ResponseDate}{12 May 2026}
+    \rrExampleField{\CorrespondingAuthor}{Alex Morgan}
+    \rrExampleField{\Affiliation}{Department of Population Studies}
+    \rrExampleField{\Institution}{Example University}
+    \rrExampleField{\PostalAddress}{100 College Road, Example City, United Kingdom}
+    \rrExampleField{\ContactEmail}{alex.morgan@example.com}
+    \rrExampleField{\OpeningText}{%
+        Thank you for reviewing our manuscript. Your question about participants with several records prompted us to repeat the analysis using a different rule for selecting records. We also clarified which participants the findings represent.%
+    }
+    \rrExampleField{\RevisionSummary}{%
+        \begin{enumerate}[leftmargin=1.7em,itemsep=5pt,topsep=3pt,parsep=0pt]
+            \item \textbf{Study sample.} The abstract now specifies the study period and the eligible records. The flow diagram shows how many records we screened and included.
+            \item \textbf{Record selection.} We now report two estimates side by side, one based on each participant's first complete record and the other on their last.
+            \item \textbf{Interpretation.} The Discussion now identifies the populations missing from the sample and explains how their absence limits the conclusions.
+            \item \textbf{Figures and data access.} We defined the shaded intervals in the figure captions, enlarged the axis labels and added instructions for requesting the data.
+        \end{enumerate}%
+    }
+    \rrExampleField{\ClosingSummary}{%
+        The revised analysis lets readers see how the choice of the first or last record affects the estimate. Both analyses require at least one complete record per participant. We therefore limit our conclusions to that population.%
+    }
+\fi
 
 \usepackage[margin=1in]{geometry}
 \usepackage{graphicx}
@@ -45,12 +98,12 @@
 \let\responseplainlbibitem\@lbibitem
 \makeatother
 \usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue]{hyperref}
-\hypersetup{pdftitle={Response to Reviewers -- \ManuscriptTitle},
+\hypersetup{pdftitle={Response to the Editor and Reviewers},
             pdfauthor={\ManuscriptAuthors},bookmarksopen=true,bookmarksopenlevel=0}
+\ifdefempty{\ManuscriptTitle}{}{\hypersetup{pdftitle={Response to Reviewers -- \ManuscriptTitle}}}
 \usepackage[nameinlink]{cleveref}
 \usepackage{bookmark}
 \usepackage{bibentry}
-\usepackage{etoolbox}
 \usepackage{xparse}
 \usepackage{letltxmacro}
 
@@ -305,39 +358,74 @@
 \newlist{rlist}{enumerate}{2}
 \setlist[rlist]{label=\roman*), leftmargin=*, noitemsep, topsep=0pt}
 
+% --- Letter layout --------------------------------------------------------
+\newcommand{\rrFieldLine}[1]{\ifdefempty{#1}{}{#1\par}}
+\newcommand{\rrDetails}{%
+    \begingroup
+    \small
+    \def\rrSeparator{}%
+    \def\rrDetail##1##2{%
+        \ifdefempty{##1}{}{\rrSeparator ##2##1%
+            \def\rrSeparator{\enspace\textperiodcentered\enspace}}}%
+    \rrDetail{\JournalName}{}%
+    \rrDetail{\ManuscriptID}{Manuscript ID~}%
+    \rrDetail{\RevisionRound}{}%
+    \par\endgroup
+}
+\newcommand{\rrSignature}{%
+    \par\addvspace{1.2em}%
+    \noindent\begin{minipage}{\linewidth}
+        \raggedright
+        \rrFieldLine{\SignOff}
+        \medskip
+        \ifdefempty{\CorrespondingAuthor}
+            {{\bfseries\rrFieldLine{\ManuscriptAuthors}}}
+            {{\bfseries\rrFieldLine{\CorrespondingAuthor}}%
+             {\itshape\rrFieldLine{\SignatureRole}}}%
+        \medskip
+        \rrFieldLine{\Affiliation}
+        \rrFieldLine{\Institution}
+        \rrFieldLine{\PostalAddress}
+        \ifdefempty{\ContactEmail}{}{%
+            Email: \href{mailto:\ContactEmail}{\expandafter\nolinkurl\expandafter{\ContactEmail}}\par}%
+        \ifdefempty{\ResponseDate}{}{\medskip\ResponseDate\par}%
+    \end{minipage}\par
+}
+
 % --- Letter ---------------------------------------------------------------
 \begin{document}
 \thispagestyle{plain}
 \IfFileExists{\jobname.bbl}{\loadresponsebibliography}{}
 
 \begin{center}
-    {\LARGE\bfseries Response to Reviewers and Summary of Revisions\par}
-    \medskip
-    {\large Title: \textit{``\ManuscriptTitle''}\par}
-    {\large Authors: \ManuscriptAuthors\par}
+    {\LARGE\bfseries Response to the Editor and Reviewers\par}
+    {\large\itshape\rrFieldLine{\ManuscriptTitle}}
+    \rrFieldLine{\ManuscriptAuthors}
+    \rrDetails
 \end{center}
 
 \noindent\textbf{Dear Editor and Reviewers,}
 
-Thank you for reviewing our manuscript. We appreciate the time you took to explain your concerns and suggest improvements.
-
-Comments appear in \textcolor{NavyBlue}{blue}, responses in black and revised passages in \textcolor{Red}{red}. Select a number below to read a comment. Its heading links to our reply, and the reply heading links back.
-
-% This table updates automatically. No reviewer list or page numbers to edit.
-\CommentIndex
+\rrFieldLine{\OpeningText}
 
 \section*{Summary of Revisions}
 \rrBookmark{0}{Summary of Revisions}
-\Example{We clarified the scope of the study, described how we selected the records and added a sensitivity analysis. We also revised the figure captions and defined abbreviations at first use.}
+\RevisionSummary\par
 
 % Optional summary figure. With no fig1.png, no space is reserved for it.
 \IfFileExists{fig1.png}{%
     \begin{figure}[H]
         \centering
-        \includegraphics[width=0.75\textwidth,height=0.22\textheight,keepaspectratio]{fig1.png}
+        \includegraphics[width=0.75\textwidth,height=0.16\textheight,keepaspectratio]{fig1.png}
         \caption{Summary of revisions.}\label{fig0}
     \end{figure}
 }{}
+
+% The index follows the summary. Its page links update on recompilation.
+\Needspace{10\baselineskip}
+\CommentIndex
+\smallskip
+{\small Comments appear in \textcolor{NavyBlue}{blue}, our replies in black and revised passages in \textcolor{Red}{red}. Click either heading to switch between a comment and its reply.\par}
 
 % Editor (optional). Delete this block if there are no editorial comments.
 \EditorSection
@@ -433,16 +521,9 @@ Comments appear in \textcolor{NavyBlue}{blue}, responses in black and revised pa
 \renewcommand{\rrSource}{Conclusion}
 \section*{Conclusion}
 \rrBookmark{0}{Conclusion}
-Thank you again for your time and for the suggestions that helped us revise the manuscript. We appreciate your consideration of the revised version.
-
-\vspace{1em}
-\noindent
-Sincerely,\\[4pt]
-\textbf{\ManuscriptAuthors}\\[4pt]
-\Affiliation\\
-\Institution\\
-Corresponding author: \CorrespondingAuthor\\
-Email: \href{mailto:\ContactEmail}{\expandafter\nolinkurl\expandafter{\ContactEmail}}
+\ClosingSummary\par
+\rrFieldLine{\ClosingThanks}
+\rrSignature
 
 \ifresponsedocumentcited
     \bibliographystyle{elsarticle-num}
