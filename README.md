@@ -1,192 +1,101 @@
 # LaTeX Reviewer Response Template
 
-A reusable LaTeX template for academic response letters, with automatic reviewer/comment numbering and references listed beneath each response.
+[PDF 预览 / PDF preview](response_template.pdf) · [LaTeX 源文件](response_template.tex) · [English quick start](#english-quick-start)
 
-适用于论文返修回复信的 LaTeX 模板。包含修改概览、逐条审稿回复、修改正文摘录与通用致谢。作者、标题和单位使用通用英文词，方便替换。
+一份可直接编译的论文返修回复信模板。编辑和审稿人可以从首页跳到任意一条意见，在问题与回复之间往返，再从页脚回到索引。增删意见后重新编译，模板会自动更新索引、编号和页码。
 
-[查看模板 PDF 预览](response_template.pdf)
+[![首页意见索引，含编辑意见、总评、普通意见和主次分组](docs/comment-index.png)](response_template.pdf)
 
-## 功能
+首页的 **Source** 和 **Page** 跳到相应章节或分组的起始位置。点击 **General assessment** 或单个编号可以直达具体意见。每一对 **Comment** 和 **Response** 标题都可以互相跳转。
 
-- 审稿意见使用蓝色斜体，作者回复使用黑色正文，修改正文摘录使用红色。
-- 审稿人和意见自动编号；每位审稿人的意见编号从 1 重新开始。
-- 默认包含 3 位审稿人，每位各有 2 组空白意见和回复，可按需增删。
-- 在每条回复下自动显示该回复引用文献的完整条目。
-- 各回复共用一套引用编号，同一条回复中的重复引用合并显示。
-- 文末不显示参考文献总表。
-- 提供 Summary of Revisions 图框；加入 `fig1.png` 后自动替换为实际图片。
-- 保留通用开头、总体评价致谢、结尾和署名区域。
+[![正文页脚，左侧显示审稿人，中间为页码，右侧为返回索引的链接](docs/footer.png)](response_template.pdf)
 
-## 文件结构
+首页仅显示页码。后续各页左下角标明当前编辑、审稿人或结尾章节，右下角的 **Comment index** 返回首页索引。较新的 LaTeX 版本还能在单一分组页面显示组名。PDF 书签也可以按审稿人、分组和意见展开。若网页预览不支持跳转，请下载 PDF 后在阅读器中打开。
 
-```text
-.
-├── response_template.tex   # 主模板
-├── ref.bib                 # 空白 BibTeX 文献库
-├── response_template.pdf   # 通用模板预览
-├── README.md
-├── .gitignore
-└── .gitattributes
-```
+## 快速开始
 
-## 开始使用
-
-下载项目，或使用 GitHub 的 **Use this template** 创建自己的副本。
-
-1. 打开 `response_template.tex`。
-2. 填写论文标题、作者和署名信息。首页与致谢正文中的 `Title`、首页与结尾的 `Authors` 应同步更新。
-3. 将每位审稿人的总体评价放入 `generalcomment` 环境。
-4. 将具体意见与回复分别填写到 `reviewcomment` 和 `author_response` 环境。
-5. 将引用的真实文献条目添加到 `ref.bib`，然后在回复中使用 `\cite{条目键}`。
-6. 编译并检查生成的 PDF。
-
-署名区域中的通用字段如下：
-
-| 字段 | 填写内容 |
-| --- | --- |
-| `Title` | 论文标题 |
-| `Authors` | 全部作者 |
-| `Affiliation` | 学院、部门或研究机构 |
-| `Institution` | 学校或单位 |
-| `City` | 城市 |
-| `Country` | 国家 |
-| `Author` | 通讯作者 |
-| `Email` | 联系邮箱 |
-
-## 编译
-
-使用包含所需宏包的 TeX Live 或 MiKTeX。主文件为 `response_template.tex`，使用 pdfLaTeX 编译；有文献引用时需要 BibTeX。
-
-主要文献相关依赖为 `bibentry`、`etoolbox`、`xparse`、`letltxmacro` 与 `elsarticle-num.bst`。其他字体、颜色和版式宏包列于主文件开头。
-
-### 自动编译
-
-在项目文件夹中运行：
+1. 使用 **Use this template** 或下载仓库。将 [response_template.tex](response_template.tex) 和 [ref.bib](ref.bib) 放在同一目录，使用 pdfLaTeX 编译。`docs/` 只包含本页的预览图。
+2. 在主文件开头填写 `\ManuscriptTitle`、`\ManuscriptAuthors`、`\Affiliation`、`\Institution`、`\CorrespondingAuthor` 和 `\ContactEmail`。首页、署名和 PDF 元数据会复用相应字段。
+3. 将 `\showexamplestrue` 改为 `\showexamplesfalse`，隐藏演示文字并保留空白结构。用自己的内容替换整个 `\Example{...}` 命令。写在这个命令里的内容也会被隐藏。示例中的红色摘录位于 `\ifshowexamples ... \fi` 内，填写时请一并替换这对条件语句。
+4. 在 `% --- Letter` 下编辑正文。按需删除编辑部分、总评或不使用的分组。每条意见和回复成对保留。首页表格和页脚无需手工维护。
+5. 在项目目录运行以下命令。上传到 Overleaf 时，将 `response_template.tex` 设为主文件并选择 pdfLaTeX。
 
 ```sh
 latexmk -pdf response_template.tex
 ```
 
-### 手动编译
+第一次编译会把索引条目写入 `.aux`。手动编译时先运行一次 `pdflatex response_template.tex`，有引用时再运行 `bibtex response_template`，之后重复运行 pdfLaTeX，直到交叉引用和页码稳定。无引用的默认示例通常需要两遍 pdfLaTeX。
 
-未引用文献时，运行两遍 pdfLaTeX 以更新审稿人交叉引用：
+## 填写意见和回复
 
-```sh
-pdflatex response_template.tex
-pdflatex response_template.tex
-```
-
-添加文献引用后，按以下顺序编译：
-
-```sh
-pdflatex response_template.tex
-bibtex response_template
-pdflatex response_template.tex
-pdflatex response_template.tex
-```
-
-`ref.bib` 初始为空。加入引用前，先添加与引用键对应的真实 BibTeX 条目。
-
-## 意见与回复
-
-复制以下结构即可增加一条意见，编号会自动更新：
+下面的代码可以直接加入正文。`\ReviewerSection{}` 自动开启下一位审稿人并换页。如果期刊指定了不连续的编号，可以写成 `\ReviewerSection{5}`。
 
 ```latex
-% Reviewer 1, Comment 1
-\begin{reviewcomment}
-The reviewer's comment.
+\ReviewerSection{}\label{rev:methods}
+
+\begin{reviewcomment}\label{comment:methods}
+Please clarify the inclusion criteria.
 \end{reviewcomment}
 \begin{author_response}
-Your response.
-\end{author_response}
-```
-
-保留 `% Reviewer 1, Comment 1` 这类注释便于定位。若增删意见，可以同步调整注释中的数字；PDF 中的编号由计数器生成。
-
-新增审稿人时，复制一个审稿人章节，调整章节编号与标签，例如：
-
-```latex
-\ReviewerSection{4}
-\label{S4}
-```
-
-同时在首页的交叉引用句中加入 `\Cref{S4}`。
-
-## 回复中的参考文献
-
-在 `author_response` 环境内使用标准 `\cite` 命令：
-
-```latex
-\begin{author_response}
-We have clarified the discussion of the related work~\cite{reference_key}.
-\end{author_response}
-```
-
-将 `reference_key` 换成 `ref.bib` 中真实条目的键。也可一次引用多篇文献：
-
-```latex
-\cite{key1,key2}
-```
-
-每条回复结束时会自动生成 **References cited in this response:** 列表，无需手工重复写文献信息。没有引用的回复不显示该列表。此功能收集 `author_response` 内的标准 `\cite` 调用。
-
-主文件末尾的 `\writeresponsebibliography` 只为 BibTeX 准备引用编号，不会输出文末参考文献总表；请保留它以及相应的加载命令。
-
-### 按出版社要求调整参考文献格式
-
-模板默认使用 **`elsarticle-num.bst`**。你可以将其替换为目标出版社或期刊提供的 `.bst` 文件，以满足不同的参考文献格式要求。也可以复制并修改 `elsarticle-num.bst`，另存为自定义样式，调整作者姓名、期刊名称、卷期页码、标点等输出格式。
-
-更换样式的方法：
-
-1. 将目标 `.bst` 文件放在主文件同目录，或安装到 TeX 发行版中。
-2. 在 `response_template.tex` 末尾找到默认设置：
-
-   ```latex
-   \bibliographystyle{elsarticle-num}
-   ```
-
-   将其中的样式名称替换为目标文件名，省略 `.bst` 后缀。例如，使用 `publisher-style.bst` 时改为：
-
-   ```latex
-   \bibliographystyle{publisher-style}
-   ```
-
-3. 重新执行完整的 pdfLaTeX → BibTeX → pdfLaTeX → pdfLaTeX 编译流程，更新各回复下方的文献格式。
-
-当前模板使用数字编号引用，应选用兼容的数值型 BibTeX 样式；如需作者—年份格式，还需相应调整引用与编号逻辑。
-
-## 展示修改后的正文
-
-在回复内嵌入 `revisedtext` 环境，可显示红色修改摘录：
-
-```latex
-\begin{author_response}
-Your response.
+We have clarified the inclusion criteria in the Methods section.
 \begin{revisedtext}
-Revised manuscript text.
+We included all records with a complete baseline assessment.
 \end{revisedtext}
 \end{author_response}
 ```
 
-## 修改概览图
+- **编辑意见**　用 `\EditorSection` 开始，编号为 E1、E2 等。没有编辑意见时可以删除整个编辑部分。
+- **总评**　在审稿人标题下加入一对 `generalcomment` 和 `general_response`。每位审稿人可有一段总评，独立显示在索引中，不占用意见编号。
+- **普通意见**　复制一对 `reviewcomment` 和 `author_response` 即可增加一条。每位审稿人都从 1 开始。
+- **主次意见**　在相应的意见前分别加入 `\CommentGroup{M}{Major comments}` 和 `\CommentGroup{m}{Minor comments}`。每组从 1 开始，M1 与 m1 的链接互相独立。第一个参数控制编号前缀，第二个参数控制组名。
+- **修改摘录**　把 `revisedtext` 放在回复内。原始意见以蓝色斜体显示，回复为黑色，摘录为红色。
+- **修改概览图**　将 `fig1.png` 放在主文件旁，模板会在 **Summary of Revisions** 下插入图片，图标签为 `fig0`。没有图片时自动省略图框。只在图片存在时使用 `\ref{fig0}`。
 
-将图片命名为 `fig1.png`，放在主文件同目录即可显示。没有图片时，模板显示带有 `Figure` 字样的通用图框。
+### 交叉引用
 
-使用其他文件名或格式时，调整图环境中的文件检测与图片路径。`Summary of Revisions` 下方可自行补充实际修改的概述。
+首页导航使用自动生成的内部标签。作者自定义的 `\label` 用于在回复里引用其他意见，复制代码时请保持标签唯一，避免使用模板保留的 `rr:` 前缀。下面的例子在另一条回复中引用了上面的意见。
 
-## 编译问题
+```latex
+See our response to \Cref{comment:methods} from \Cref{rev:methods}
+on page~\pageref{comment:methods}.
+```
 
-- **引用显示为问号**：确认引用键存在于 `ref.bib` 中，并执行完整的 pdfLaTeX → BibTeX → pdfLaTeX → pdfLaTeX 流程。
-- **找不到 `elsarticle-num.bst`**：安装 TeX 发行版中的 `elsarticle` 组件，或统一修改为已安装的数值型 BibTeX 样式。
-- **审稿人交叉引用未更新**：再编译一次 pdfLaTeX。
-- **首次使用没有文献列表**：空白模板不引用任何文献；填写真实引用并完成 BibTeX 编译后才会显示局部列表。
+引用审稿人的原话时，保留其所用的原稿图表编号。若修订稿的编号已经变化，可以在回复中另行说明对应关系。
 
-## 项目范围
+## 每条回复下的参考文献
 
-此项目提供通用回复信模板与示例版式。具体审稿意见、论文数据和个人联系方式由使用者填写。模板预览展示默认通用内容。
+将真实 BibTeX 条目写入 `ref.bib`。在 `author_response` 或 `general_response` 中使用标准的 `\cite{key}` 或 `\cite{key1,key2}`，把示例键换成文献库中实际存在的键。
 
-欢迎通过 Pull Requests 改进排版与文献处理。
+```latex
+\begin{author_response}
+We have added a comparison with earlier work~\cite{key1,key2}.
+\end{author_response}
+```
 
-如果你喜欢这个模板，欢迎用发财的小手点一个 ⭐ Star，感谢支持！
+同一回复内的重复引用只列一次，同一文献在不同回复中使用相同的数字编号。没有引用的回复不显示文献列表。模板保留文末的 `\writeresponsebibliography` 供 BibTeX 生成编号，PDF 末尾不再输出总表。
 
-模板使用过程中有任何问题，都欢迎在 [Issues](https://github.com/galaxyxora-cloud/latex-reviewer-response-template/issues) 中提问。
+默认样式是 `elsarticle-num.bst`。若期刊提供数字编号的 `.bst` 文件，将其放在项目目录，把 `\bibliographystyle{elsarticle-num}` 中的样式名替换为不带扩展名的文件名，再重新运行 BibTeX 和 pdfLaTeX。作者—年份格式还需要相应调整引用命令和列表编号。
+
+## 编译排查
+
+| 现象 | 处理方法 |
+| --- | --- |
+| 索引为空、编号显示 `??` 或页码未更新 | 确认正文中已有意见，重新运行 `latexmk -pdf response_template.tex`。手动编译时重复运行 pdfLaTeX 直至稳定。 |
+| 出现重复标签或跳转位置错误 | 检查手写标签是否唯一、指定的审稿人编号是否重复，以及意见和回复是否成对。 |
+| 自己填写的文字没有出现 | 将正文移出 `\Example{...}` 和 `\ifshowexamples ... \fi`。 |
+| 文献引用仍为问号 | 核对 `ref.bib` 的键、BibTeX 日志和样式文件。默认文献库为空。 |
+| 缺少宏包 | 安装主文件列出的依赖，包括 `hyperref`、`cleveref`、`bookmark`、`longtable`、`microtype` 和 `bibentry`。默认文献样式随 `elsarticle` 提供。 |
+
+## English quick start
+
+[Open the PDF preview](response_template.pdf) or download it to try the internal links in a PDF reader.
+
+1. Keep `response_template.tex` and `ref.bib` together. Edit the author, title and contact fields at the top of the TeX file.
+2. Change `\showexamplestrue` to `\showexamplesfalse` for a blank letter. Replace each entire `\Example{...}` command with your own text. Put real revision excerpts outside the example-only conditional.
+3. Start with the optional `\EditorSection`. Use `\ReviewerSection{}` for automatic numbering or `\ReviewerSection{5}` for a journal-assigned number. Each `reviewcomment` needs a matching `author_response`. Add an optional `generalcomment` and `general_response` before the numbered comments.
+4. To split a review into major and minor comments, insert `\CommentGroup{M}{Major comments}` and `\CommentGroup{m}{Minor comments}` before the corresponding pairs. Keep custom labels unique. The index, bookmarks and footer links update on compilation.
+5. Run `latexmk -pdf response_template.tex`. For a manual build, run pdfLaTeX, then BibTeX if citations are present, then pdfLaTeX until references stabilize. Add BibTeX entries to `ref.bib` and cite them with `\cite{key}` inside each reply. An optional `fig1.png` adds a summary figure.
+
+Select a number in the index to jump to a comment. The **Comment** and **Response** headings link to each other. **Comment index** in the footer takes you back.
+
+[Report an issue / 反馈问题](https://github.com/galaxyxora-cloud/latex-reviewer-response-template/issues)

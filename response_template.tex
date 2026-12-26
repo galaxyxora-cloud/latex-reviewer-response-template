@@ -1,4 +1,22 @@
+% !TeX program = pdflatex
+% Build with latexmk -pdf response_template.tex, or run pdfLaTeX until stable.
+% Add BibTeX after the first run if you use \cite. See README.md for examples.
 \documentclass[11pt,a4paper]{article}
+
+% --- Edit these fields once. The letter, signature and PDF metadata reuse them.
+\newcommand{\ManuscriptTitle}{Title}
+\newcommand{\ManuscriptAuthors}{Authors}
+\newcommand{\Affiliation}{Affiliation}
+\newcommand{\Institution}{Institution, City, Country}
+\newcommand{\CorrespondingAuthor}{Author}
+\newcommand{\ContactEmail}{author@example.com}
+
+% Change to \showexamplesfalse to start with empty comments and replies.
+% Replace each entire \Example{...} with your own text (outside the command).
+\newif\ifshowexamples
+\showexamplestrue
+\newcommand{\Example}[1]{\ifshowexamples#1\fi}
+
 \usepackage[margin=1in]{geometry}
 \usepackage{graphicx}
 \usepackage{setspace}
@@ -13,6 +31,8 @@
 \usepackage[utf8]{inputenc}
 \usepackage{enumitem}
 \usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{microtype}
 \usepackage{multirow}
 \usepackage{array}
 \usepackage{colortbl}
@@ -24,8 +44,11 @@
 \let\responseplainbibitem\@bibitem
 \let\responseplainlbibitem\@lbibitem
 \makeatother
-\usepackage[colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}
-\usepackage{cleveref}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue]{hyperref}
+\hypersetup{pdftitle={Response to Reviewers -- \ManuscriptTitle},
+            pdfauthor={\ManuscriptAuthors},bookmarksopen=true,bookmarksopenlevel=0}
+\usepackage[nameinlink]{cleveref}
+\usepackage{bookmark}
 \usepackage{bibentry}
 \usepackage{etoolbox}
 \usepackage{xparse}
@@ -40,222 +63,391 @@
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{3em}
 
+% --- Navigation -----------------------------------------------------------
+% Each assessment/comment writes one item to the .aux file. On the next run
+% the items are grouped by reviewer and group, in the order used in the letter.
 \newcounter{reviewer}
-
+\newcounter{reviewgroup}[reviewer]
+\newcounter{commentCount}[reviewgroup]
+\newcommand{\commentPrefix}{}
+\renewcommand{\thecommentCount}{\commentPrefix\arabic{commentCount}}
+\renewcommand{\theHreviewgroup}{\arabic{reviewer}.\arabic{reviewgroup}}
+\renewcommand{\theHcommentCount}{\theHreviewgroup.\arabic{commentCount}}
 \crefname{reviewer}{Reviewer}{Reviewers}
 \Crefname{reviewer}{Reviewer}{Reviewers}
-
-\newcounter{commentCount}
-\renewcommand{\theHcommentCount}{\thereviewer.\arabic{commentCount}}
-\newcommand{\ReviewerSection}[1]{
-	\setcounter{reviewer}{#1}
-	\addtocounter{reviewer}{-1}
-	\refstepcounter{reviewer}
-
-	\subsection*{Reviewer \##1}
-	\setcounter{commentCount}{0}
-}
-
-\newenvironment{reviewcomment}
-{
-	\Needspace{5\baselineskip}
-\refstepcounter{commentCount}
-	\vspace{1em}
-	\noindent
-
-	\textbf{\textcolor{NavyBlue}{Comment \thecommentCount:}}
-	\par
-
-	\color{NavyBlue}\itshape
-	\begin{quote}\leavevmode\ignorespaces
-	}
-	{
-	\end{quote}
-	\vspace{0.2em}
-}
+\crefname{commentCount}{comment}{comments}
+\Crefname{commentCount}{Comment}{Comments}
 
 \makeatletter
-\newcommand{\loadresponsebibliography}{\begingroup\let\bibliography\BR@bib\nobibliography*\endgroup}
-\newcommand{\writeresponsebibliography}{\begingroup\let\bibliography\BR@bib\let\@bibitem\responseplainbibitem\let\@lbibitem\responseplainlbibitem\nobibliography{ref}\endgroup}
+\newcommand{\rrBookmark}[2]{\bookmark[level=#1,dest=\@currentHref]{#2}}
+\newcommand{\rrRows}{}
+\newcommand{\RRIndexItem}[4]{%
+    \ifcsundef{rr@links@#1.#2}{%
+        \gappto\rrRows{\rrRow{#1}{#2}}%
+        \csgdef{rr@links@#1.#2}{}%
+    }{}%
+    \csgappto{rr@links@#1.#2}{%
+        \hyperref[rr:#3]{\ifblank{#4}{\ref*{rr:#3}}{#4}}\hspace{0.9em}%
+    }%
+}
+\newcommand{\rrRecord}[2]{%
+    \label{rr:#1}%
+    \protected@write\@auxout{}{%
+        \string\RRIndexItem{\arabic{reviewer}}{\arabic{reviewgroup}}{#1}{#2}}%
+}
+\newcommand{\rrRow}[2]{%
+    \hyperref[rr:source.#1.#2]{\ifnum#1=0 Editor\else Reviewer~#1\fi} &
+    \ifnum#2>0 \nameref{rr:source.#1.#2}\quad\fi
+    \csuse{rr@links@#1.#2}\unskip &
+    \pageref{rr:source.#1.#2}\\%
+}
+
+% Page numbers and links follow the actual section and group headings.
+\newcommand{\CommentIndex}{%
+    \section*{Comment index}\label{rr:index}%
+    \rrBookmark{0}{Comment index}%
+    \ifx\rrRows\@empty
+        \emph{Compile again to populate the comment index.}\par
+    \else
+        \begingroup
+        \small\renewcommand{\arraystretch}{1.4}%
+        \setlength{\LTpre}{0pt}\setlength{\LTpost}{0pt}%
+        % The index must not change table numbers in the replies.
+        \renewcommand{\theHtable}{rr.index}%
+        \begin{longtable}{@{}p{0.21\linewidth}
+                >{\raggedright\arraybackslash}p{\dimexpr0.67\linewidth-4\tabcolsep\relax}
+                >{\raggedleft\arraybackslash}p{0.12\linewidth}@{}}
+            \toprule
+            \textbf{Source} & \textbf{Comments} & \textbf{Page}\\
+            \midrule
+            \endhead
+            \bottomrule
+            \endfoot
+            \rrRows
+        \end{longtable}%
+        \addtocounter{table}{-1}%
+        \endgroup
+    \fi
+}
+
+% The cover keeps the plain page number. On later pages the left side names
+% the current source, and the right side links back to the index.
+\newcommand{\rrSource}{}
+% On pages with a single group, append its name to the reviewer. Older
+% LaTeX releases without mark classes still show the reviewer and return link.
+\newcommand{\rrGroupName}{}
+\newcommand{\rrMarkGroup}{}
+\newcommand{\rrFooterGroup}{}
+\ifdefined\NewMarkClass
+    \NewMarkClass{rrgroup}
+    \renewcommand{\rrMarkGroup}{\InsertMark{rrgroup}{\rrGroupName}}
+    \renewcommand{\rrFooterGroup}{%
+        \IfMarksEqualTF{rrgroup}{first}{last}{\FirstMark{rrgroup}}{}}
+\fi
+\newcommand{\ps@responses}{%
+    \let\@oddhead\@empty
+    \let\@evenhead\@empty
+    \def\@oddfoot{\small
+        \rlap{\textcolor{black!65}{\rrSource}}%
+        \hfil\thepage\hfil
+        \llap{\hyperref[rr:index]{Comment index}}}%
+    \let\@evenfoot\@oddfoot
+}
+\makeatother
+\pagestyle{responses}
+
+% The empty argument in \ReviewerSection{} selects the next reviewer.
+% An explicit number, as in \ReviewerSection{4}, preserves journal numbering.
+\newcommand{\EditorSection}{%
+    \clearpage
+    \setcounter{reviewer}{0}\setcounter{reviewgroup}{0}\setcounter{commentCount}{0}%
+    \renewcommand{\commentPrefix}{E}%
+    \renewcommand{\rrSource}{Editor}%
+    \subsection*{Editor}\label{rr:source.0.0}%
+    \rrBookmark{0}{Editor}%
+}
+\newcommand{\ReviewerSection}[1]{%
+    \clearpage
+    \ifblank{#1}{}{\setcounter{reviewer}{#1}\addtocounter{reviewer}{-1}}%
+    \refstepcounter{reviewer}%
+    \setcounter{commentCount}{0}%
+    \renewcommand{\commentPrefix}{}%
+    \renewcommand{\rrGroupName}{}%
+    \renewcommand{\rrSource}{Reviewer \#\thereviewer\rrFooterGroup}%
+    \subsection*{Reviewer \#\thereviewer}\label{rr:source.\thereviewer.0}%
+    \rrBookmark{0}{Reviewer \#\thereviewer}%
+}
+\newcommand{\CommentGroup}[2]{%
+    \Needspace{8\baselineskip}%
+    \stepcounter{reviewgroup}%
+    \renewcommand{\commentPrefix}{#1}%
+    \renewcommand{\rrGroupName}{\enspace\textperiodcentered\enspace #2}%
+    \subsubsection*{#2}\label{rr:source.\theHreviewgroup}%
+    \rrBookmark{1}{#2}%
+}
+
+% Both headings are links. A numeric destination distinguishes repeated
+% question numbers, even if two groups use the same printed prefix.
+\newcommand{\rrCommentHeading}[2]{%
+    \noindent\hyperlink{reply.#1}{\textbf{\textcolor{NavyBlue}{#2:}}}\par\nobreak
+}
+\newcommand{\rrResponseHeading}[2]{%
+    \par\Needspace{3\baselineskip}%
+    \rrMarkGroup
+    \hypertarget{reply.#1}{}%
+    \noindent\hyperref[rr:#1]{\textbf{\textcolor{black}{#2:}}}\par\nobreak
+}
+\newenvironment{reviewcomment}
+{%
+    \par\Needspace{6\baselineskip}\addvspace{1em}%
+    \rrMarkGroup
+    \refstepcounter{commentCount}%
+    \rrRecord{comment.\theHcommentCount}{}%
+    \rrBookmark{\ifnum\value{reviewgroup}>0 2\else 1\fi}{Comment \thecommentCount}%
+    \rrCommentHeading{comment.\theHcommentCount}{Comment \thecommentCount}%
+    \color{NavyBlue}\itshape
+    \begin{quote}\leavevmode\ignorespaces
+}
+{%
+    \end{quote}
+}
+\newenvironment{generalcomment}
+{%
+    \par\Needspace{6\baselineskip}\addvspace{1em}%
+    \rrMarkGroup
+    \phantomsection
+    \rrRecord{general.\thereviewer}{General assessment}%
+    \rrBookmark{1}{General assessment}%
+    \rrCommentHeading{general.\thereviewer}{General assessment}%
+    \color{NavyBlue}\itshape
+    \begin{quote}\leavevmode\ignorespaces
+}
+{%
+    \end{quote}
+}
+
+% --- Per-response bibliography --------------------------------------------
+% Keep the normal numeric \cite command, recording each key once per reply.
+\makeatletter
+\newcommand{\loadresponsebibliography}{%
+    \begingroup\let\bibliography\BR@bib\nobibliography*\endgroup}
+\newcommand{\writeresponsebibliography}{%
+    \begingroup
+    \let\bibliography\BR@bib
+    \let\@bibitem\responseplainbibitem
+    \let\@lbibitem\responseplainlbibitem
+    \nobibliography{ref}%
+    \endgroup}
+% bibentry already creates cite.<key>. Only its first occurrence should do so.
+\newcommand{\rrBibEntry}[1]{%
+    \begingroup
+    \ifcsdef{rr@cited@#1}{%
+        \let\hyper@natanchorstart\@gobble
+        \let\hyper@natanchorend\@empty
+    }{\csgdef{rr@cited@#1}{}}%
+    \bibentry{#1}%
+    \endgroup}
 \makeatother
 \newif\ifresponsedocumentcited
 \newif\ifcollectresponsecitations
 \newcommand{\responsecitationkeys}{}
-\newcommand{\recordresponsecitation}[1]{\ifinlist{#1}{\responsecitationkeys}{}{\listadd{\responsecitationkeys}{#1}}}
+\newcommand{\recordresponsecitation}[1]{%
+    \ifinlist{#1}{\responsecitationkeys}{}{\listgadd{\responsecitationkeys}{#1}}}
 \LetLtxMacro{\responseoriginalcite}{\cite}
-\RenewDocumentCommand{\cite}{o m}{\global\responsedocumentcitedtrue\ifcollectresponsecitations\forcsvlist{\recordresponsecitation}{#2}\fi\IfNoValueTF{#1}{\responseoriginalcite{#2}}{\responseoriginalcite[#1]{#2}}}
-\newcommand{\responsereferenceitem}[1]{\item[\responseoriginalcite{#1}]\ifcsundef{responsereferenceanchor@#1}{\csgdef{responsereferenceanchor@#1}{}\hypertarget{cite.#1}{}}{} \bibentry{#1}.}
-\newcommand{\printresponsereferences}{\ifx\responsecitationkeys\empty\else\collectresponsecitationsfalse\par\medskip\noindent\textbf{References cited in this response:}\par\begin{itemize}[leftmargin=2.5em,label={},itemsep=4pt,parsep=0pt,topsep=4pt]\forlistloop{\responsereferenceitem}{\responsecitationkeys}\end{itemize}\fi}
+\RenewDocumentCommand{\cite}{o m}{%
+    \global\responsedocumentcitedtrue
+    \ifcollectresponsecitations
+        \forcsvlist{\recordresponsecitation}{#2}%
+    \fi
+    \IfNoValueTF{#1}{\responseoriginalcite{#2}}{\responseoriginalcite[#1]{#2}}}
+\newcommand{\responsereferenceitem}[1]{%
+    \item[\responseoriginalcite{#1}]%
+    \rrBibEntry{#1}.}
+\newcommand{\printresponsereferences}{%
+    \ifx\responsecitationkeys\empty\else
+        \collectresponsecitationsfalse
+        \par\medskip\noindent\textbf{References cited in this response:}\par
+        \begin{itemize}[leftmargin=2.5em,label={},itemsep=4pt,parsep=0pt,topsep=4pt]
+            \forlistloop{\responsereferenceitem}{\responsecitationkeys}%
+        \end{itemize}%
+    \fi}
 
-\newenvironment{author_response}
-{
-    \def\responsecitationkeys{}
+\newenvironment{rrResponse}[2]
+{%
+    % A citation inside a list, a group or revisedtext must survive that group.
+    \gdef\responsecitationkeys{}%
     \collectresponsecitationstrue
-    \par\Needspace{3\baselineskip}
-    \noindent\textbf{Response \thecommentCount:}\par
+    \rrResponseHeading{#1}{#2}%
     \color{black}\normalfont
     \begin{quote}\leavevmode\ignorespaces
 }
-{
+{%
     \printresponsereferences
-    \end{quote}
-    \vspace{1em}
+    \end{quote}\rrMarkGroup
+    \vspace{0.75em}
 }
+\newenvironment{author_response}
+    {\begin{rrResponse}{comment.\theHcommentCount}{Response \thecommentCount}}
+    {\end{rrResponse}}
+\newenvironment{general_response}
+    {\begin{rrResponse}{general.\thereviewer}{Response to general assessment}}
+    {\end{rrResponse}}
 
 \newenvironment{revisedtext}
-{
-	\par\vspace{0.3em}
-	\noindent
-	\small\textbf{\textit{Changes in manuscript:}}
-	\par
-	\color{Red}
-	\begin{quote}\leavevmode\ignorespaces
-		\itshape
-	}
-	{
-	\end{quote}
-	\color{black}
-	\vspace{0.3em}
+{%
+    \par\vspace{0.3em}%
+    \small\textbf{\textit{Changes in manuscript:}}\par
+    \color{Red}\itshape
+    \begin{quote}\leavevmode\ignorespaces
 }
+{\end{quote}}
 
 \newlist{rlist}{enumerate}{2}
 \setlist[rlist]{label=\roman*), leftmargin=*, noitemsep, topsep=0pt}
 
-\newenvironment{generalcomment}
-{
-    \vspace{1em}
-    \noindent\textbf{\textcolor{NavyBlue}{General assessment:}}\par
-    \color{NavyBlue}\itshape
-    \begin{quote}\leavevmode\ignorespaces
-}
-{
-    \end{quote}
-    \vspace{0.2em}
-}
-
-\newenvironment{general_response}
-{
-    \noindent\textbf{Response to general assessment:}\par
-    \color{black}\normalfont
-    \begin{quote}\leavevmode\ignorespaces
-}
-{
-    \end{quote}
-    \vspace{1em}
-}
-
+% --- Letter ---------------------------------------------------------------
 \begin{document}
+\thispagestyle{plain}
 \IfFileExists{\jobname.bbl}{\loadresponsebibliography}{}
 
 \begin{center}
-    {\LARGE \textbf{Response to Reviewers and Summary of Revisions}}\\[6pt]
-    {\large Title: \textit{``Title''}}\\[4pt]
-    {\large Authors: Authors}\\[4pt]
+    {\LARGE\bfseries Response to Reviewers and Summary of Revisions\par}
+    \medskip
+    {\large Title: \textit{``\ManuscriptTitle''}\par}
+    {\large Authors: \ManuscriptAuthors\par}
 \end{center}
 
 \noindent\textbf{Dear Editor and Reviewers,}
 
-\vspace{0.5em}
-We sincerely thank the editor and reviewers for the time and effort devoted to evaluating our manuscript, entitled \textit{``Title.''} Your constructive comments and suggestions provide valuable guidance for improving the clarity, presentation, and evaluation of our work.
+Thank you for reviewing our manuscript. We appreciate the time you took to explain your concerns and suggest improvements.
 
-This letter presents the reviewers' comments together with our point-by-point responses. For ease of reference, the reviewer comments are reproduced in \textcolor{NavyBlue}{blue}, and our responses are given in black. Where included, excerpts of revised manuscript text are shown in \textcolor{Red}{red}.
+Comments appear in \textcolor{NavyBlue}{blue}, responses in black and revised passages in \textcolor{Red}{red}. Select a number below to read a comment. Its heading links to our reply, and the reply heading links back.
 
-\vspace{1em}
+% This table updates automatically. No reviewer list or page numbers to edit.
+\CommentIndex
+
 \section*{Summary of Revisions}
+\rrBookmark{0}{Summary of Revisions}
+\Example{We clarified the scope of the study, described how we selected the records and added a sensitivity analysis. We also revised the figure captions and defined abbreviations at first use.}
 
-\begin{figure}[H]
-    \centering
-    \IfFileExists{fig1.png}
-        {\includegraphics[width=0.75\textwidth]{fig1.png}}
-        {\fbox{\parbox[c][0.18\textheight][c]{0.73\textwidth}{\centering Figure}}}
-    \caption{Summary of revisions.}
-    \label{fig0}
-\end{figure}
+% Optional summary figure. With no fig1.png, no space is reserved for it.
+\IfFileExists{fig1.png}{%
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.75\textwidth,height=0.22\textheight,keepaspectratio]{fig1.png}
+        \caption{Summary of revisions.}\label{fig0}
+    \end{figure}
+}{}
 
-\section*{Detailed Point-by-Point Responses}
-The comments from \textbf{\Cref{S1}, \Cref{S2}, and \Cref{S3}} are reproduced below.
+% Editor (optional). Delete this block if there are no editorial comments.
+\EditorSection
+\begin{reviewcomment}\label{ed:scope}
+\Example{Please make the scope of the study clear in the abstract.}
+\end{reviewcomment}
+\begin{author_response}
+\Example{We now state which records the analysis covers and the period in which they were collected.}
+\end{author_response}
 
-\newpage
-\ReviewerSection{1}
-\label{S1}
+\begin{reviewcomment}
+\Example{Please provide a statement on access to the data.}
+\end{reviewcomment}
+\begin{author_response}
+\Example{We added a data availability statement explaining how readers can request access to the records.}
+\end{author_response}
+
+% Reviewer 1. A general assessment is optional and does not consume a number.
+\ReviewerSection{}\label{S1}
 \begin{generalcomment}
+\Example{The research question is clear. The description of the sample needs more detail.}
 \end{generalcomment}
 \begin{general_response}
-We thank the reviewer for the careful assessment of our manuscript and the constructive suggestions. Our responses to the specific comments are provided below.
+\Example{Thank you for highlighting this gap. We expanded the description of how records entered the study.}
 \end{general_response}
 
-% Reviewer 1, Comment 1
-\begin{reviewcomment}
+\begin{reviewcomment}\label{c:selection}
+\Example{How did you decide which records to include?}
 \end{reviewcomment}
 \begin{author_response}
+\Example{We added the eligibility criteria to the Methods section and described how we handled duplicate entries.}
+\ifshowexamples
+    \begin{revisedtext}
+    We retained the earliest complete entry for each participant during the study period.
+    \end{revisedtext}
+\fi
 \end{author_response}
 
-% Reviewer 1, Comment 2
 \begin{reviewcomment}
+\Example{Please distinguish the initial sample from the final sample in the flow diagram.}
 \end{reviewcomment}
 \begin{author_response}
+\Example{The first box now gives the number of records screened. The final box gives the number included in the analysis.}
 \end{author_response}
 
-\newpage
-\ReviewerSection{2}
-\label{S2}
-\begin{generalcomment}
-\end{generalcomment}
-\begin{general_response}
-We thank the reviewer for the careful assessment of our manuscript and the constructive suggestions. Our responses to the specific comments are provided below.
-\end{general_response}
-
-% Reviewer 2, Comment 1
+% Reviewer 2. Duplicate a complete reviewcomment / author_response pair to add one.
+\ReviewerSection{}\label{S2}
 \begin{reviewcomment}
+\Example{Could you explain what the shaded region in the figure represents?}
 \end{reviewcomment}
 \begin{author_response}
+\Example{The caption now identifies the shaded region as the confidence interval for the estimated mean.}
 \end{author_response}
 
-% Reviewer 2, Comment 2
 \begin{reviewcomment}
+\Example{Please make the axis labels readable at the journal's column width.}
 \end{reviewcomment}
 \begin{author_response}
+\Example{We enlarged the labels and moved the units from the legend to the axes.}
 \end{author_response}
 
-\newpage
-\ReviewerSection{3}
-\label{S3}
-\begin{generalcomment}
-\end{generalcomment}
-\begin{general_response}
-We thank the reviewer for the careful assessment of our manuscript and the constructive suggestions. Our responses to the specific comments are provided below.
-\end{general_response}
-
-% Reviewer 3, Comment 1
-\begin{reviewcomment}
+% Reviewer 3. Each optional group restarts the comment counter with its own prefix.
+\ReviewerSection{}\label{S3}
+\CommentGroup{M}{Major comments}
+\begin{reviewcomment}\label{c:sensitivity}
+\Example{Would the results change if you retained the last complete record for each participant?}
 \end{reviewcomment}
 \begin{author_response}
+\Example{We repeated the analysis using the last complete record and report both estimates in the sensitivity analysis.}
 \end{author_response}
 
-% Reviewer 3, Comment 2
 \begin{reviewcomment}
+\Example{Please discuss how the eligibility criteria affect the interpretation of the findings.}
 \end{reviewcomment}
 \begin{author_response}
+\Example{The Discussion now identifies the populations missing from the sample and explains why the estimates may differ for those populations.}
 \end{author_response}
 
-\newpage
+\CommentGroup{m}{Minor comments}
+\begin{reviewcomment}
+\Example{Please define CI at first use.}
+\end{reviewcomment}
+\begin{author_response}
+\Example{We spelled out ``confidence interval'' at its first occurrence.}
+\end{author_response}
+
+\begin{reviewcomment}
+\Example{Please use the same number of decimal places in both tables.}
+\end{reviewcomment}
+\begin{author_response}
+\Example{Both tables now report the estimates to two decimal places.}
+\end{author_response}
+
+\clearpage
+\renewcommand{\rrSource}{Conclusion}
 \section*{Conclusion}
-We sincerely thank the editor and reviewers again for their careful assessment and constructive feedback. Your suggestions have helped us identify ways to clarify the presentation and strengthen the discussion of our work.
-
-We hope that this response letter and the accompanying manuscript provide a clear account of how the reviewers' concerns have been considered. We appreciate your further consideration of our manuscript.
+\rrBookmark{0}{Conclusion}
+Thank you again for your time and for the suggestions that helped us revise the manuscript. We appreciate your consideration of the revised version.
 
 \vspace{1em}
 \noindent
 Sincerely,\\[4pt]
-\textbf{Authors}\\[4pt]
-Affiliation\\
-Institution, City, Country\\
-Corresponding author: Author\\
-Email: Email
+\textbf{\ManuscriptAuthors}\\[4pt]
+\Affiliation\\
+\Institution\\
+Corresponding author: \CorrespondingAuthor\\
+Email: \href{mailto:\ContactEmail}{\expandafter\nolinkurl\expandafter{\ContactEmail}}
 
 \ifresponsedocumentcited
     \bibliographystyle{elsarticle-num}
     \writeresponsebibliography
 \fi
-
 \end{document}
